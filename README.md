@@ -3,7 +3,12 @@
 Corrections interactives d'exercices du bac Informatique : un énoncé clair, la correction en **algorithme et en Python**, et des **visualisations** qu'on manipule avec des boutons + / −.
 
 **▶ Essayer en ligne :** https://shnefix.github.io/bac-info-visuels/
-**🎥 Vidéo de démo :** [video/demo-corrections.mp4](video/demo-corrections.mp4)
+
+## 🎥 Vidéo de démo
+
+[![Aperçu de la démo — clique pour voir la vidéo complète](video/preview.gif)](https://shnefix.github.io/bac-info-visuels/video/demo-corrections.mp4)
+
+**[▶ Voir la vidéo complète (4 min)](https://shnefix.github.io/bac-info-visuels/video/demo-corrections.mp4)** — toutes les fonctionnalités, exercice par exercice.
 
 Ce n'est qu'une petite démo : le projet complet sera **gratuit (donationware)**, pour que tout le monde puisse réussir le bac sans payer d'« étude ».
 
