@@ -152,6 +152,16 @@ const TB = (() => {
     document.body.classList.toggle('dark', store.get('mode') === 'dark');
     if (btn) btn.innerHTML = modeLabel(document.body.classList.contains('dark'));
     redraws.forEach(fn => fn(true));
+    // wide charts scroll sideways on phones instead of shrinking to unreadable text
+    setTimeout(() => document.querySelectorAll('.viz svg').forEach(svg => {
+      const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+      if (vb.length === 4 && vb[2] / vb[3] > 1.9 && !svg.parentElement.classList.contains('viz-scroll')) {
+        svg.classList.add('wide');
+        const w = document.createElement('div'); w.className = 'viz-scroll';
+        svg.replaceWith(w); w.appendChild(svg);
+        if (!w.previousElementSibling?.classList.contains('swipe-hint')) w.insertAdjacentHTML('beforebegin', '<div class="swipe-hint">↔ glisse pour voir tout le schéma</div>');
+      }
+    }), 0);
     const m = location.hash.match(/^#print-(enonce|full|all)$/);           // direct link to a print layout
     if (m) { const k = m[1]; window.print = () => {}; printPdf(k); document.body.classList.add('print-' + k); }
   }

@@ -185,3 +185,36 @@ body.dark #mode .ico { color:#ffd54f; }
 .copybtn:hover { color:var(--ink); border-color:var(--ink); }
 .copybtn.done { color:var(--green); border-color:var(--green); opacity:1; }
 @media print { .copybtn { display:none !important; } }
+
+/* ---------- phones ---------- */
+pre { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.viz-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; padding:0 4px; }
+.swipe-hint { display:none; }
+@media (max-width: 640px) {
+  body { font-size:17px; line-height:1.6; }
+  main { padding:14px 14px 40px; }
+  .toolbar { justify-content:flex-end; gap:6px; flex-wrap:nowrap; }
+  .top { flex-direction:column-reverse; align-items:stretch !important; gap:2px; }
+  pre { margin-left:4px; }
+  h1 { font-size:23px; line-height:1.25; }
+  .mode { font-size:14px; padding:3px 11px; }
+  .mode .ico { width:16px; height:16px; }
+  .enonce { padding-left:12px; margin-left:0; }
+  .enonce h3 { font-size:14px; }
+  .q { font-size:18px; }
+  pre { font-size:13.5px; line-height:1.5; padding-right:70px; }
+  pre.py { font-size:12.5px; }
+  .methods { padding:8px 8px 10px; border-radius:12px; }
+  .mbar button { padding:3px 10px; flex:1 1 40%; }
+  .mbar button .mname { font-size:15px; }
+  .method .idea { font-size:15px; }
+  .copybtn { top:4px; right:4px; padding:2px 8px; }
+  .copybtn span { display:none; }
+  .picker button { width:34px; height:34px; }
+  .viz > div:first-child { line-height:2.4; }
+  .viz svg.wide { min-width:640px; }
+  .swipe-hint { display:block; font-size:13px; color:var(--muted); margin:2px 0 -4px; }
+  .pdfmenu { right:-60px; min-width:260px; }
+  .say { font-size:15px; }
+  table.t { font-size:15px; }
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Série 45 · Ex 1 — Nombres jumeaux</title>
-<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+<link rel="stylesheet" href="assets/tableau.css?v=20261211">
 </head>
 <body>
 <main>
@@ -265,8 +265,8 @@ app.exec_()</pre>
   </section>
 
 </main>
-<script src="assets/tableau.js?v=20261210"></script>
-<script src="assets/viz.js?v=20261210"></script>
+<script src="assets/tableau.js?v=20261211"></script>
+<script src="assets/viz.js?v=20261211"></script>
 <script>
 const premier = x => { if (x < 2) return false; for (let d = 2; d*d <= x; d++) if (x % d === 0) return false; return true; };
 const TW = []; for (let i = 3; TW.length < 100; i += 2) if (premier(i) && premier(i+2)) TW.push([i, i+2]);
