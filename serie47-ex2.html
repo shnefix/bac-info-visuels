@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 47 · Ex 2 — Jeu de mots</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 47 · Ex 2 — Jeu de mots</h1>
+      <div class="meta">Chaînes + fichiers + tri</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Jeu pour enfants : à partir de lettres tirées au hasard, chaque enfant propose 4 mots.</p>
+  <h3>Données</h3>
+  <ul>
+    <li><b>T</b> : tableau de 40 lettres minuscules aléatoires</li>
+    <li><b>propositions.txt</b> : une ligne par enfant au format « Nom Prénom : mot1-mot2-mot3-mot4 »</li>
+    <li>un mot est <b>gagnant</b> si toutes ses lettres se trouvent dans T <u>dans le même ordre</u> (de gauche à droite), pas forcément côte à côte</li>
+    <li><b>score = nombre de mots gagnants + (total des lettres des mots gagnants) × 2</b></li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>Élève D : maison, feuille et table sont gagnants → 3 + 18 × 2 = 39</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Écrire un module qui affiche le <b>nom</b> de chaque enfant suivi de son <b>score</b>, par <b>ordre décroissant</b> des scores.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">★</span> Comprendre : le mot est-il dans T ?</div>
+    <div class="viz">
+      <div class="btns" id="words"></div>
+      <svg id="strip" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Fonction Existe (mot, T)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp14a">algorithme</button><button data-pane="tp14p">python</button></div>
+<div class="pane on" id="tp14a">
+<pre><u>Fonction</u> Existe (ch : chaîne ; T : Tab) : <span class="r">Booléen</span>
+<u>Début</u>
+    i ← 0
+    <u>Tantque</u> i &lt; 40 <u>et</u> ch ≠ "" <u>faire</u>
+        <u>Si</u> ch[0] = T[i] <u>alors</u>
+            ch ← Effacer(ch, 0, 1)            <span class="c">← lettre trouvée</span>
+        <u>FinSi</u>
+        i ← i + 1
+    <u>FinTantque</u>
+    <u>retourner</u> ch = ""
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp14p">
+<pre class="py">def existe(ch, T):
+    i = 0
+    while i &lt; 40 and ch != &quot;&quot;:
+        if ch[0] == T[i]:
+            ch = ch[1:]                   # lettre trouvée
+        i = i + 1
+    return ch == &quot;&quot;</pre>
+</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">2)</span> Fonction Score (ch, T)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp15a">algorithme</button><button data-pane="tp15p">python</button></div>
+<div class="pane on" id="tp15a">
+<pre><u>Fonction</u> Score (ch : chaîne ; T : Tab) : <span class="r">entier</span>
+<u>Début</u>
+    p ← pos(":", ch)
+    ch ← Effacer(ch, 0, p + 1) + "-"
+    s ← 0
+    <u>Pour</u> i <u>de</u> 1 <u>à</u> 4 <u>faire</u>
+        p ← pos("-", ch)
+        mot ← Sous_chaîne(ch, 0, p)
+        ch ← Effacer(ch, 0, p + 1)
+        <u>Si</u> Existe(mot, T) <u>alors</u>
+            s ← s + long(mot) * 2 + 1           <span class="c">← +1 mot, +2 par lettre</span>
+        <u>FinSi</u>
+    <u>FinPour</u>
+    <u>retourner</u> s
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp15p">
+<pre class="py">def score(ch, T):
+    p = ch.find(&quot;:&quot;)
+    ch = ch[p + 1:].strip() + &quot;-&quot;
+    s = 0
+    for i in range(4):
+        p = ch.find(&quot;-&quot;)
+        mot = ch[:p].strip()
+        ch = ch[p + 1:]
+        if existe(mot, T):
+            s = s + len(mot) * 2 + 1      # +1 mot, +2 par lettre
+    return s</pre>
+</div>
+      <div class="warn">les noms contiennent un espace avant « : » et les mots un espace après : en Python il faut ajouter <code>.strip()</code>.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">3)</span> Procédure Afficher : lire, calculer, trier, afficher</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp16a">algorithme</button><button data-pane="tp16p">python</button></div>
+<div class="pane on" id="tp16a">
+<pre><u>Procédure</u> Afficher (T : Tab ; <span class="r">@</span>F : Fichier_texte)
+<u>Début</u>
+    Ouvrir("propositions.txt", F, "r")
+    n ← 0
+    <u>Tantque</u> Non Fin_fichier(F) <u>faire</u>
+        Lire_ligne(F, ch)
+        p ← pos(":", ch)
+        V[n].nom ← Sous_chaîne(ch, 0, p)
+        V[n].score ← Score(ch, T)
+        n ← n + 1
+    <u>FinTantque</u>
+    <u>Pour</u> i <u>de</u> 1 <u>à</u> n − 1 <u>faire</u>                 <span class="c">← tri par insertion (décroissant)</span>
+        x ← V[i]
+        j ← i − 1
+        <u>Tantque</u> j ≥ 0 <u>et</u> x.score > V[j].score <u>faire</u>
+            V[j + 1] ← V[j]
+            j ← j − 1
+        <u>FinTantque</u>
+        V[j + 1] ← x
+    <u>FinPour</u>
+    <u>Pour</u> i <u>de</u> 0 <u>à</u> n − 1 <u>faire</u>
+        Écrire_nl(V[i].nom, " score = ", V[i].score)
+    <u>FinPour</u>
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp16p">
+<pre class="py">def afficher(T):
+    f = open(&quot;propositions.txt&quot;, &quot;r&quot;)
+    V = []
+    for ch in f:
+        p = ch.find(&quot;:&quot;)
+        V.append({&quot;nom&quot;: ch[:p].strip(), &quot;score&quot;: score(ch, T)})
+    f.close()
+    n = len(V)
+    for i in range(1, n):                 # tri par insertion (décroissant)
+        x = V[i]
+        j = i - 1
+        while j &gt;= 0 and x[&quot;score&quot;] &gt; V[j][&quot;score&quot;]:
+            V[j + 1] = V[j]
+            j = j - 1
+        V[j + 1] = x
+    for i in range(n):
+        print(V[i][&quot;nom&quot;], &quot;score =&quot;, V[i][&quot;score&quot;])</pre>
+</div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>V</td><td>tableau d'enregistrements (nom : chaîne, score : entier)</td></tr><tr><td>n, i, j, p</td><td>entier</td></tr><tr><td>ch</td><td>chaîne</td></tr><tr><td>x</td><td>enregistrement</td></tr><tr><td>Score</td><td>fonction</td></tr></table>
+      <div class="warn"><b>Piège à éviter :</b> la condition du tri doit être <b>j ≥ 0</b> et non « j &gt; 0 », sinon un score plus grand que le premier n'arrive jamais en tête.</div>
+      <p class="small"><span class="g">✔ exécuté</span> : Élève D 39 · Élève A 33 · Élève C 24 · Élève B 0 (comme l'énoncé)</p>
+    </div>
+    <div class="viz">
+      <div>étape du tri : <span data-picker="step"></span></div>
+      <svg id="sort" width="100%"></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : d'où vient le score de chaque joueur</div>
+    <div class="viz">
+      <div>joueur <span data-picker="pl"></span></div>
+      <svg id="sc" width="100%"></svg>
+      <div class="say" id="scsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const T = 'feumihxaigcvcnajsomstualyubwsslinqevnigj';
+const PROPS = [['Élève A','maison-table-bougie-lune'],['Élève B','stylo-franc-chemise-dessin'],['Élève C','coussin-lune-bleu-noir'],['Élève D','maison-feuille-bleu-table']];
+const existe = m => { let i = 0; while (i < T.length && m) { if (m[0] === T[i]) m = m.slice(1); i++; } return m === ''; };
+const score = w => w.split('-').reduce((s, m) => s + (existe(m) ? m.length*2 + 1 : 0), 0);
+const ALL = [...new Set(PROPS.flatMap(p => p[1].split('-')))];
+let word = 'maison';
+const box = TB.$('words');
+ALL.forEach(w => { const b = document.createElement('button'); b.className = 'b'; b.textContent = w; b.onclick = () => { word = w; drawStrip(true); }; box.appendChild(b); });
+function drawStrip(anim){
+  const svg = TB.$('strip'), W = 860, cw = W/40, ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl');
+  svg.setAttribute('viewBox', `0 0 ${W} 120`); VZ.stop(svg);
+  const hits = []; let k = 0;
+  for (let i = 0; i < T.length && k < word.length; i++) if (T[i] === word[k]) { hits.push(i); k++; }
+  const ok = k === word.length;
+  const cell = (i, on) => `<rect x="${i*cw+1}" y="10" width="${cw-2}" height="34" rx="5" fill="${on ? hl : 'transparent'}" stroke="${on ? red : mut}" stroke-opacity="${on ? 1 : .4}"/><text x="${i*cw+cw/2}" y="33" text-anchor="middle" fill="${on ? red : ink}" font-size="17">${T[i]}</text>`;
+  const wordRow = n => [...word].map((ch, q) => `<text x="${(q+0.5)*30 + 10}" y="90" text-anchor="middle" fill="${q < n ? green : mut}" font-size="22">${ch}</text>`).join('');
+  const frame = n => {
+    const on = new Set(hits.slice(0, n));
+    let s = [...T].map((_, i) => cell(i, on.has(i))).join('') + wordRow(n);
+    hits.forEach((i, q) => s += `<line x1="${i*cw+cw/2}" y1="46" x2="${(q+0.5)*30+10}" y2="70" stroke="${green}" stroke-width="1.5" opacity="${q < n ? .6 : 0}"/>`);
+    const done = n === hits.length;
+    s += `<text x="${W-10}" y="92" text-anchor="end" fill="${ok ? green : red}" font-size="20" opacity="${done ? 1 : 0}">${ok ? '✔ gagnant : +' + (word.length*2+1) : '✘ « ' + word[k] + ' » introuvable après'}</text>`;
+    VZ.set(svg, s);
+  };
+  if (anim) { frame(0); hits.forEach((_, n) => VZ.later(svg, () => frame(n+1), 450 + n*340)); } else frame(hits.length);
+  [...box.children].forEach(b => b.style.borderStyle = b.textContent === word ? 'solid' : 'dashed');
+  TB.$('say').innerHTML = `« ${word} » → ${ok ? '<span class="g">gagnant</span>' : '<span class="r">perdant</span>'} · lettres trouvées dans l'ordre : ${hits.length}/${word.length}`;
+}
+// insertion sort trace
+const REC = PROPS.map(([n, w]) => ({ n, s: score(w) }));
+const states = [{ v: REC.slice(), note: 'lecture du fichier (ordre du fichier)' }];
+(() => { const V = REC.slice(); for (let i = 1; i < V.length; i++) { const x = V[i]; let j = i - 1; while (j >= 0 && x.s > V[j].s) { V[j+1] = V[j]; j--; } V[j+1] = x; states.push({ v: V.slice(), note: `i = ${i} : ${x.n} (${x.s}) est inséré à la place ${j+1}`, moved: x.n }); } })();
+const stepP = TB.picker('step', {min:0, max:states.length-1, value:0}, () => drawSort());
+function drawSort(){
+  const st = states[stepP.get()], svg = TB.$('sort'), W = 860, ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted');
+  svg.setAttribute('viewBox', `0 0 ${W} 210`);
+  const max = 40; let s = `<text x="10" y="20" fill="${mut}" font-size="15">${st.note}</text>`;
+  const last = stepP.get() === states.length-1;
+  REC.forEach(r => {                              // fixed order -> bars glide to their new place
+    const k = st.v.findIndex(x => x.n === r.n), y = 36 + k*42, w = Math.max(4, r.s/max*500), col = r.n === st.moved ? red : (last ? green : ink);
+    s += `<text x="170" y="${y+22}" text-anchor="end" fill="${col}" font-size="17">${r.n}</text><rect x="180" y="${y}" width="${w}" height="30" rx="6" fill="${col}"/><text x="${188+w}" y="${y+22}" fill="${ink}" font-size="17">${r.s}</text>`;
+  });
+  VZ.set(svg, s);
+}
+TB.onRedraw(drawStrip); TB.onRedraw(() => drawSort());
+
+const pl = TB.picker('pl', {min:0, max:PROPS.length-1, value:0, fmt:v => PROPS[v][0]}, () => drawSc());
+function drawSc(){
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl'), node = TB.css('--node');
+  const svg = TB.$('sc'), [name, ws] = PROPS[pl.get()], words = ws.split('-'); svg.setAttribute('viewBox', '0 0 860 170');
+  let s = '', x = 20, tot = 0; const k = 12;
+  words.forEach(w => { const ok = existe(w), pts = ok ? w.length*2+1 : 0, wd = Math.max(110, (w.length*2+1)*k); tot += pts;
+    s += `<rect x="${x}" y="30" width="${wd-8}" height="56" rx="10" fill="${ok?green:'transparent'}" fill-opacity="${ok?.18:0}" stroke="${ok?green:red}" stroke-width="2" stroke-dasharray="${ok?'':'6 5'}"/><text x="${x+(wd-8)/2}" y="64" text-anchor="middle" fill="${ok?green:red}" font-size="19">${w}</text><text x="${x+(wd-8)/2}" y="115" text-anchor="middle" fill="${ok?ink:red}" font-size="16">${ok ? `${w.length}×2+1 = ${pts}` : '0 (perdant)'}</text>`; x += wd; });
+  s += `<text x="${Math.min(x+10, 850)}" y="64" text-anchor="${x+10>700?'end':'start'}" fill="${ink}" font-size="22">= ${tot}</text>`;
+  VZ.set(svg, s);
+  TB.$('scsay').innerHTML = `${name} : <b>${tot} points</b> · un mot gagnant rapporte 2 × (longueur) + 1, un mot perdant 0`;
+}
+TB.onRedraw(drawSc);
+</script>
+</body>
+</html>

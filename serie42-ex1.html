@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 42 · Ex 1 — Suite récurrente</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 42 · Ex 1</h1>
+      <div class="meta">Récursivité</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Un ordinateur réserve de la mémoire pour chaque application. La taille réservée pour l'application numéro <b>n</b> suit une suite récurrente.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>A₀ = 1 et A₁ = 2</li>
+    <li>A<sub>n</sub> = 3 × A<sub>n−1</sub> − A<sub>n−2</sub> pour n ≥ 2</li>
+    <li><b>S</b> : taille maximale autorisée, fixée par l'utilisateur (ex. S = 100)</li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>n = 7, S = 100 : A₇ = 610 → 305 → 152 → 76, donc TailleMemoire(7, 100) = 76</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Donner l'<b>ordre</b> de récurrence de cette suite et justifier.</li>
+    <li>Écrire la fonction <b>récursive Suite(n)</b> qui calcule A<sub>n</sub>.</li>
+    <li>Écrire la fonction <b>TailleMemoire(n, S)</b> : tant que A<sub>n</sub> est plus grand que S <u>ou</u> impair, on le divise par 2. Elle retourne la valeur finale.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Ordre de récurrence ?</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">Ordre <span class="box">2</span> car A<sub>n</sub> dépend des <span class="hl">deux termes précédents</span> A<sub>n−1</sub> et A<sub>n−2</sub>.</div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">2)</span> Fonction récursive Suite</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp3a">algorithme</button><button data-pane="tp3p">python</button></div>
+<div class="pane on" id="tp3a">
+<pre><u>Fonction</u> Suite (n : entier) : <span class="r">Entier</span>
+<u>Début</u>
+    <u>Si</u> n ∈ [0, 1] <u>alors</u>                <span class="c">← cas de base</span>
+        <u>retourner</u> n + 1
+    <u>Sinon</u>                               <span class="c">← cas général</span>
+        <u>retourner</u> 3 * Suite(n − 1) − Suite(n − 2)
+    <u>FinSi</u>
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp3p">
+<pre class="py">def suite(n):
+    if n in [0, 1]:               # cas de base : A0 = 1, A1 = 2
+        return n + 1
+    return 3 * suite(n - 1) - suite(n - 2)   # cas général
+
+print(suite(7))   # 610</pre>
+</div>
+    </div>
+    <div class="viz">
+      <div>Voir les appels de Suite( <span data-picker="tn"></span> )</div>
+      <div class="say" id="tsay"></div>
+      <svg id="tree" width="100%" viewBox="0 0 860 260"></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">3)</span> Fonction TailleMemoire (n, S)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp4a">algorithme</button><button data-pane="tp4p">python</button></div>
+<div class="pane on" id="tp4a">
+<pre><u>Fonction</u> TailleMemoire (n, S : entier) : <span class="r">Entier</span>
+<u>Début</u>
+    An ← Suite(n)
+    <u>Tantque</u> An > S <span class="r"><u>ou</u></span> An Mod 2 ≠ 0 <u>faire</u>
+        An ← An Div 2
+    <u>FinTantque</u>
+    <u>retourner</u> An
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp4p">
+<pre class="py">def taille_memoire(n, s):
+    an = suite(n)
+    while an &gt; s or an % 2 != 0:
+        an = an // 2
+    return an
+
+print(taille_memoire(7, 100))   # 76</pre>
+</div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>An</td><td>entier</td></tr><tr><td>Suite</td><td>fonction</td></tr></table>
+      <div class="warn">si A<sub>n</sub> est impair, Div 2 arrondit vers le bas (89 → 44).</div>
+    </div>
+    <div class="viz">
+      <div>n = <span data-picker="ln"></span> &nbsp;&nbsp; S = <span data-picker="ls"></span></div>
+      <svg id="bars" width="100%" viewBox="0 0 860 200"></svg>
+      <div class="say" id="lsay"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : la suite grandit très vite</div>
+    <div class="viz">
+      <div>jusqu'à n = <span data-picker="gn"></span></div>
+      <svg id="grow" width="100%"></svg>
+      <div class="say" id="growsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const suite = n => n <= 1 ? n + 1 : 3 * suite(n - 1) - suite(n - 2);
+const tn = TB.picker('tn', {min:0, max:6, value:4}, a => drawTree(a));
+function drawTree(anim){
+  const n = tn.get(), r = VZ.callTree(TB.$('tree'), n, k => k <= 1 ? [] : [k-1, k-2], k => `S(${k})=${suite(k)}`, {anim, repeat: k => k === 2 && n > 3});
+  TB.$('tsay').innerHTML = `<b>${r.count}</b> appels pour Suite(${n}) = <b>${suite(n)}</b>` +
+    (r.dup[2] > 1 ? ` · <span class="r">Suite(2) recalculé ${r.dup[2]} fois</span>` : '') + ` · <span class="g">vert</span> = cas de base`;
+}
+const ln = TB.picker('ln', {min:0, max:20, value:7}, a => drawBars(a));
+const ls = TB.picker('ls', {min:0, max:1000, step:10, value:100}, a => drawBars(a));
+function drawBars(anim){
+  const n = ln.get(), s = ls.get(); let an = suite(n); const vals = [an];
+  while (an > s || an % 2) { an = Math.floor(an/2); vals.push(an); }
+  VZ.halvingBars(TB.$('bars'), vals, s, {anim, label: (v,i) => i === 0 ? `Suite(${n})` : (vals[i-1] > s ? `${vals[i-1]} > ${s}` : `${vals[i-1]} impair`)});
+  TB.$('lsay').innerHTML = `Résultat : <b>${vals.at(-1)}</b> en <b>${vals.length-1}</b> division(s) · <span class="r">rouge</span> = impair · pointillés = S`;
+}
+TB.onRedraw(drawTree); TB.onRedraw(drawBars);
+
+const gn = TB.picker('gn', {min:2, max:14, value:8}, a => drawGrow(a));
+function drawGrow(anim){
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl'), node = TB.css('--node');
+  const svg = TB.$('grow'), W = 860, H = 260, N = gn.get(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const u = [1, 2]; for (let k = 2; k <= N; k++) u.push(3*u[k-1] - u[k-2]);
+  const bw = (W-60)/(N+1), max = u[N]; let s = '';
+  u.forEach((v,k) => { const h = Math.max(2, v/max*(H-80)); s += `<rect x="${30+k*bw+3}" y="${H-40-h}" width="${bw-6}" height="${h}" rx="4" fill="${k===N?red:ink}" fill-opacity="${k===N?1:.7}"/><text x="${30+k*bw+bw/2}" y="${H-20}" text-anchor="middle" fill="${mut}" font-size="13">u${'₀₁₂₃₄₅₆₇₈₉'[k%10]}${k>9?'':''}</text>` + (N <= 9 || k === N ? `<text x="${30+k*bw+bw/2}" y="${H-46-h}" text-anchor="middle" fill="${k===N?red:ink}" font-size="14">${v}</text>` : ''); });
+  VZ.set(svg, s);
+  TB.$('growsay').innerHTML = `u${N} = <b>${u[N].toLocaleString('fr')}</b> · u${N} ÷ u${N-1} = <b>${(u[N]/u[N-1]).toFixed(4)}</b> → chaque terme ≈ <span class="r">2,618 ×</span> le précédent`;
+}
+TB.onRedraw(drawGrow);
+</script>
+</body>
+</html>

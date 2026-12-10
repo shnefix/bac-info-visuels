@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 45 · Ex 1 — Nombres jumeaux</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 45 · Ex 1 — Nombres jumeaux et constante de Brun</h1>
+      <div class="meta">Fichiers + interface graphique (PyQt)</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Deux nombres premiers sont <b>jumeaux</b> si leur différence vaut 2 (3 et 5, 5 et 7, 11 et 13…). La somme de leurs inverses tend vers la constante de Brun <b>B ≈ 1.902</b>.</p>
+  <h3>Données</h3>
+  <ul>
+    <li><b>N</b> : entier saisi dans l'interface, avec 5 ≤ N ≤ 100</li>
+    <li><b>Jumeaux.txt</b> : fichier texte, un couple par ligne au format « 3,5 »</li>
+    <li><b>Brun.dat</b> : fichier d'enregistrements (N, B, eps)</li>
+    <li><b>eps</b> = différence entre les deux dernières sommes calculées</li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>N = 7 → 3,5 · 5,7 · 11,13 · 17,19 · 29,31 · 41,43 · 59,61 → B = 1.303207228, eps = 0.033342595</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Compléter l'interface <b>Interface.ui</b> (zone N, boutons « Remplir » et « Afficher fichier », case « Calculer B », label, liste et table).</li>
+    <li>Module <b>CalculB</b> (bouton Remplir) : afficher une erreur si N n'est pas un entier entre 5 et 100 ; sinon écrire les N premiers couples dans Jumeaux.txt et les afficher dans la liste.</li>
+    <li>Si « Calculer B » est cochée : calculer B et eps, ajouter l'enregistrement (N, B, eps) à Brun.dat et afficher B.</li>
+    <li>Module <b>Afficher</b> (bouton Afficher fichier) : afficher le contenu de Brun.dat dans la table.</li>
+    <li>Compléter la partie qui lance l'interface et relie les boutons aux modules.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">★</span> Comprendre : les couples de jumeaux</div>
+    <div class="viz">
+      <div>N = <span data-picker="N"></span></div>
+      <svg id="line" width="100%"></svg>
+      <svg id="conv" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Remplir Jumeaux.txt</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="methods">
+      <div class="method" data-title="Compter les couples écrits" data-idea="on teste tous les impairs i = 3, 5, 7… ; à chaque couple (i, i + 2) de premiers on l'écrit et on compte, jusqu'à en avoir N.">
+<div class="tabs"><button class="on" data-pane="tp6a">algorithme</button><button data-pane="tp6p">python</button></div>
+<div class="pane on" id="tp6a">
+<pre><u>Procédure</u> Remplir (np1 : chaîne ; N : entier)
+<u>Début</u>
+    Ouvrir(np1, F, "w")
+    nbl ← 0                                 <span class="c">← nombre de couples écrits</span>
+    i ← 3
+    <u>Tantque</u> nbl &lt; N <u>faire</u>
+        <u>Si</u> premier(i) <u>et</u> premier(i + 2) <u>alors</u>
+            Écrire_nl(F, Convch(i) + "," + Convch(i + 2))
+            nbl ← nbl + 1
+        <u>FinSi</u>
+        i ← i + 2
+    <u>FinTantque</u>
+    Fermer(F)
+<u>Fin</u>
+
+<u>Fonction</u> premier (x : entier) : <span class="r">booléen</span>
+<u>Début</u>
+    i ← 2
+    <u>Tantque</u> i ≤ x Div 2 <u>et</u> x Mod i ≠ 0 <u>faire</u>
+        i ← i + 1
+    <u>FinTantque</u>
+    <u>retourner</u> i = x Div 2 + 1
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp6p">
+<pre class="py">def remplir(np1, n):
+    f = open(np1, "w")
+    nbl = 0                      # nombre de couples écrits
+    i = 3
+    while nbl < int(n):
+        if premier(i) and premier(i + 2):
+            f.write(str(i) + "," + str(i + 2) + "\n")
+            nbl = nbl + 1
+        i = i + 2
+    f.close()
+
+def premier(x):
+    i = 2
+    while i <= x // 2 and x % i != 0:
+        i = i + 1
+    return i == x // 2 + 1</pre>
+</div>
+      </div>
+      <div class="method" data-title="Chercher le couple suivant" data-idea="on répète N fois : avancer x de 2 en 2 jusqu'au prochain couple de premiers, l'écrire, puis repartir juste après.">
+<div class="tabs"><button class="on" data-pane="tp9a">algorithme</button><button data-pane="tp9p">python</button></div>
+<div class="pane on" id="tp9a">
+<pre>x ← 3
+<u>Pour</u> i <u>de</u> 0 <u>à</u> N − 1 <u>faire</u>
+    <u>Tantque</u> Non premier(x) <u>ou</u> Non premier(x + 2) <u>faire</u>
+        x ← x + 2
+    <u>FinTantque</u>
+    Écrire_nl(F, Convch(x) + "," + Convch(x + 2))
+    x ← x + 2
+<u>FinPour</u></pre>
+</div>
+<div class="pane" id="tp9p">
+<pre class="py">x = 3
+for i in range(n):
+    while not premier(x) or not premier(x + 2):
+        x = x + 2
+    f.write(str(x) + &quot;,&quot; + str(x + 2) + &quot;\n&quot;)
+    x = x + 2</pre>
+</div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">2)</span> Somme des inverses et eps</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp7a">algorithme</button><button data-pane="tp7p">python</button></div>
+<div class="pane on" id="tp7a">
+<pre><u>Procédure</u> Somme (np1 : chaîne ; N : entier ; <span class="r">@</span>s, eps : réel)
+<u>Début</u>
+    Ouvrir(np1, F, "r")
+    s ← 0
+    <u>Pour</u> i <u>de</u> 0 <u>à</u> N − 1 <u>faire</u>
+        Lire_ligne(F, ch)
+        p ← pos(",", ch)
+        x ← Valeur(Sous_chaîne(ch, 0, p))
+        y ← Valeur(Sous_chaîne(ch, p + 1, long(ch)))
+        sa ← s                              <span class="c">← somme précédente</span>
+        s ← s + 1/x + 1/y
+    <u>FinPour</u>
+    eps ← s − sa
+    Fermer(F)
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp7p">
+<pre class="py">def somme(np1, n):
+    global s, eps
+    f = open(np1, "r")
+    s = 0
+    for i in range(n):
+        ch = f.readline()
+        ch = ch[:len(ch) - 1]        # enlève "\n"
+        p = ch.find(",")
+        x = int(ch[:p])
+        y = int(ch[p + 1:])
+        sa = s
+        s = s + 1/x + 1/y
+    eps = s - sa
+    f.close()</pre>
+</div>
+      <p class="small"><span class="g">✔ exécuté</span> : N = 7 → B = 1.303207228, eps = 0.033342595 (comme l'énoncé) · N = 5 → 1.222218576 · N = 70 → 1.563247081</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">3)</span> Interface : calculB, afficher, exploitation</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp8a">algorithme</button><button data-pane="tp8p">python</button></div>
+<div class="pane on" id="tp8a">
+<pre><u>Procédure</u> CalculB ( )
+<u>Début</u>
+    n ← contenu de la zone N
+    <u>Si</u> Non Estnum(n) <u>alors</u>
+        Afficher le message « Tapez un entier »
+    <u>Sinon si</u> Valeur(n) &lt; 5 <u>ou</u> Valeur(n) > 100 <u>alors</u>
+        Afficher le message « il faut taper un entier entre 5 et 100 »
+    <u>Sinon</u>
+        Remplir("jumeaux.txt", Valeur(n))
+        Afficher chaque ligne de jumeaux.txt dans la liste
+        <u>Si</u> la case « Calculer B » est cochée <u>alors</u>
+            Somme("jumeaux.txt", Valeur(n), s, eps)
+            e.n ← Valeur(n) ; e.b ← s ; e.eps ← eps
+            Ouvrir("brun.dat", G, "a") ; Écrire(G, e) ; Fermer(G)
+            Afficher s dans le label
+        <u>FinSi</u>
+    <u>FinSi</u>
+<u>Fin</u>
+
+<u>Procédure</u> Afficher ( )
+<u>Début</u>
+    Vider la table
+    Ouvrir("brun.dat", G, "r") ; i ← 0
+    <u>Tantque</u> Non Fin_fichier(G) <u>faire</u>
+        Lire(G, e)
+        Ajouter la ligne i : e.n, e.b, e.eps
+        i ← i + 1
+    <u>FinTantque</u>
+    Fermer(G)
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp8p">
+<pre class="py">from PyQt5.uic import loadUi
+from PyQt5.QtWidgets import QApplication, QMessageBox, QTableWidgetItem
+from pickle import dump, load
+np1, np2 = "jumeaux.txt", "brun.dat"
+
+def calculB():
+    n = w.n.text()
+    if not n.isdecimal():
+        QMessageBox.critical(w, "Erreur", "Tapez un entier")
+    elif not 5 <= int(n) <= 100:
+        QMessageBox.critical(w, "Erreur", "il faut taper un entier entre 5 et 100")
+    else:
+        remplir(np1, n)
+        f = open(np1, "r"); w.l.clear()
+        ch = f.readline()
+        while ch != "":
+            w.l.addItem(ch[:len(ch) - 1]); ch = f.readline()
+        f.close()
+        if w.c.isChecked():
+            somme(np1, int(n))
+            e = {"n": int(n), "b": s, "eps": eps}
+            f = open(np2, "ab"); dump(e, f); f.close()
+            w.res.setText(str(s))
+        QMessageBox.information(w, "Ok", "Fichier rempli !")
+
+def afficher():
+    w.t.setRowCount(0)
+    f = open(np2, "rb"); i = 0; fin = False
+    while not fin:
+        try:
+            e = load(f)
+            w.t.insertRow(i)
+            w.t.setItem(i, 0, QTableWidgetItem(str(e["n"])))
+            w.t.setItem(i, 1, QTableWidgetItem(str(e["b"])))
+            w.t.setItem(i, 2, QTableWidgetItem(str(e["eps"])))
+            i += 1
+        except EOFError:
+            fin = True
+    f.close()
+
+app = QApplication([])
+w = loadUi("Interface.ui")
+w.show()
+w.bt1.clicked.connect(calculB)
+w.bt2.clicked.connect(afficher)
+app.exec_()</pre>
+</div>
+      <div class="warn"><b>Bonnes pratiques :</b> un message de réussite s'affiche avec <code>information</code> (pas <code>critical</code>) ; on attrape précisément <code>except EOFError</code> plutôt qu'un except vide ; et sans <code>app.exec_()</code> à la fin, la fenêtre se ferme tout de suite.</div>
+      <p class="small mut">Widgets : n (LineEdit) · bt1 « Remplir » · c (CheckBox « Calculer B ») · res (Label) · l (ListWidget) · t (TableWidget N | B | Eps) · bt2 « Afficher fichier ».</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : où sont les nombres premiers jumeaux ?</div>
+    <div class="viz">
+      <div>jusqu'à <span data-picker="lim"></span></div>
+      <svg id="twin" width="100%"></svg>
+      <div class="say" id="twinsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const premier = x => { if (x < 2) return false; for (let d = 2; d*d <= x; d++) if (x % d === 0) return false; return true; };
+const TW = []; for (let i = 3; TW.length < 100; i += 2) if (premier(i) && premier(i+2)) TW.push([i, i+2]);
+const Np = TB.picker('N', {min:1, max:100, value:7}, a => draw(a));
+function draw(anim){
+  const N = Np.get(), pairs = TW.slice(0, N), maxV = Math.max(64, pairs.at(-1)[1] + 2);
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), grid = TB.css('--grid');
+  // number line of odd numbers, twins highlighted
+  const L = TB.$('line'), W = 860, left = 20, right = W - 20, X = v => left + (v - 1) / (maxV - 1) * (right - left);
+  L.setAttribute('viewBox', `0 0 ${W} 90`); VZ.stop(L);
+  let s = `<line x1="${left}" y1="50" x2="${right}" y2="50" stroke="${mut}"/>`;
+  const showAll = maxV <= 140;
+  for (let v = 3; v <= maxV; v += 2) if (premier(v)) s += `<circle cx="${X(v)}" cy="50" r="3" fill="${mut}"/>` + (showAll ? `<text x="${X(v)}" y="78" text-anchor="middle" fill="${mut}" font-size="11">${v}</text>` : '');
+  const arcs = pairs.map(([a,b], k) => `<path d="M${X(a)},46 Q${(X(a)+X(b))/2},${20} ${X(b)},46" fill="none" stroke="${red}" stroke-width="2.5"/><circle cx="${X(a)}" cy="50" r="5" fill="${red}"/><circle cx="${X(b)}" cy="50" r="5" fill="${red}"/>`);
+  if (anim && N <= 30) {
+    const prev = L.querySelectorAll('.vz-arc').length;
+    if (prev && prev < N && L.dataset.max == maxV) arcs.slice(prev).forEach((a,k) => VZ.later(L, () => VZ.add(L, `<g class="vz-arc">${a}</g>`), k*200));
+    else { VZ.set(L, s); arcs.forEach((a,k) => VZ.later(L, () => VZ.add(L, `<g class="vz-arc">${a}</g>`), 150 + k*Math.min(250, 2000/N))); }
+  }
+  else VZ.set(L, s + arcs.map(a => `<g class="vz-arc">${a}</g>`).join(''));
+  L.dataset.max = maxV;
+  // convergence of B
+  const sums = []; let acc = 0; pairs.forEach(([a,b]) => { acc += 1/a + 1/b; sums.push(acc); });
+  const P = VZ.plot(TB.$('conv'), [-0.5, Math.max(N, 10) + 0.5], [0, 2.1], {H:260});
+  let c = P.s + `<line x1="${P.X(-0.5)}" y1="${P.Y(1.902)}" x2="${P.X(Math.max(N,10)+0.5)}" y2="${P.Y(1.902)}" stroke="${green}" stroke-width="2" stroke-dasharray="6 6"/><text x="${P.X(0)}" y="${P.Y(1.902)-8}" fill="${green}" font-size="14">B ≈ 1.902 (très lente !)</text>`;
+  let d = ''; sums.forEach((v,i) => d += (i?'L':'M') + P.X(i+1) + ',' + P.Y(v));
+  c += `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2"/>` + sums.map((v,i) => N <= 40 ? `<circle cx="${P.X(i+1)}" cy="${P.Y(v)}" r="${i===N-1?6:3.5}" fill="${i===N-1?red:ink}"/>` : '').join('');
+  if (N > 1) c += `<line x1="${P.X(N)+12}" y1="${P.Y(sums[N-2])}" x2="${P.X(N)+12}" y2="${P.Y(sums[N-1])}" stroke="${red}" stroke-width="3"/><text x="${P.X(N)+16}" y="${P.Y((sums[N-1]+sums[N-2])/2)+5}" fill="${red}" font-size="13">eps</text>`;
+  VZ.set(TB.$('conv'), c);
+  const eps = N > 1 ? sums[N-1] - sums[N-2] : sums[0];
+  TB.$('say').innerHTML = `Jumeaux.txt : ${pairs.slice(0, 8).map(p => p.join(',')).join(' · ')}${N > 8 ? ' · …' : ''}<br>B ≈ <b>${sums[N-1].toFixed(9)}</b> · eps = <b>${eps.toFixed(9)}</b> · enregistrement Brun.dat : (${N}, ${sums[N-1].toFixed(9)}, ${eps.toFixed(9)})`;
+}
+TB.onRedraw(draw);
+
+const lim = TB.picker('lim', {min:50, max:400, step:50, value:100}, () => drawTwin());
+function drawTwin(){
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl'), node = TB.css('--node');
+  const svg = TB.$('twin'), M = lim.get(), per = 25, cw = 33, rows = Math.ceil(M/per); svg.setAttribute('viewBox', `0 0 860 ${rows*34+10}`);
+  let s = '', np = 0, nt = 0;
+  for (let n = 1; n <= M; n++) {
+    const k = n-1, x = 12 + (k%per)*cw, y = 5 + Math.floor(k/per)*34, pr = premier(n), tw = pr && (premier(n+2) || premier(n-2));
+    if (pr) np++; if (pr && premier(n+2)) nt++;
+    s += `<rect x="${x}" y="${y}" width="${cw-3}" height="28" rx="6" fill="${tw?red:pr?ink:'transparent'}" fill-opacity="${tw?.85:pr?.15:0}" stroke="${mut}" stroke-opacity="${pr?0:.2}"/><text x="${x+(cw-3)/2}" y="${y+19}" text-anchor="middle" fill="${tw?'#fff':pr?ink:mut}" font-size="${n>99?11:13}" opacity="${pr?1:.5}">${n}</text>`;
+  }
+  VZ.set(svg, s);
+  TB.$('twinsay').innerHTML = `jusqu'à ${M} : <b>${np}</b> nombres premiers dont <span class="r"><b>${nt}</b> couples jumeaux</span> (p et p + 2 tous deux premiers) · ils deviennent plus rares quand on monte`;
+}
+TB.onRedraw(drawTwin);
+</script>
+</body>
+</html>

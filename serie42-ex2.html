@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 42 · Ex 2 — Möbius</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 42 · Ex 2 — Fonction de Möbius</h1>
+      <div class="meta">Arithmétique</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">La fonction de Möbius classe un entier selon sa décomposition en facteurs premiers.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>n est un entier <b>&gt; 1</b> (déjà saisi)</li>
+    <li>Möbius(n) = <b>0</b> si un facteur premier apparaît <u>plusieurs fois</u></li>
+    <li>Möbius(n) = <b>1</b> si chaque facteur apparaît une seule fois et leur nombre est <u>pair</u></li>
+    <li>Möbius(n) = <b>−1</b> si chaque facteur apparaît une seule fois et leur nombre est <u>impair</u></li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>12 = 2 × 2 × 3 → 0 · 10 = 2 × 5 → 1 · 105 = 3 × 5 × 7 → −1</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Écrire la fonction <b>Mobius(n)</b> qui retourne l'image de n.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Fonction Mobius (n)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+      <div class="tabs"><button class="on" data-pane="a1">algorithme</button><button data-pane="a2">python</button></div>
+      <div class="pane on" id="a1">
+<pre><u>Fonction</u> Mobius (n : entier) : <span class="r">entier</span>
+<u>Début</u>
+    nb ← 0 ; nbf ← 0 ; i ← 2
+    <u>Tantque</u> n ≠ 1 <u>et</u> nb &lt; 2 <u>faire</u>
+        nb ← 0                              <span class="c">← compteur du facteur i</span>
+        <u>Tantque</u> n Mod i = 0 <u>faire</u>
+            n ← n Div i
+            nb ← nb + 1
+            nbf ← nbf + 1                   <span class="c">← total des facteurs</span>
+        <u>FinTantque</u>
+        i ← i + 1
+    <u>FinTantque</u>
+    <u>Si</u> nb &lt; 2 <u>et</u> nbf Mod 2 = 0 <u>alors</u> <u>retourner</u> 1
+    <u>Sinon si</u> nb &lt; 2 <u>et</u> nbf Mod 2 = 1 <u>alors</u> <u>retourner</u> −1
+    <u>Sinon</u> <u>retourner</u> 0
+    <u>FinSi</u>
+<u>Fin</u></pre>
+      </div>
+      <div class="pane" id="a2">
+<pre class="py">def mobius(n):
+    nb = nbf = 0
+    i = 2
+    while n != 1 and nb < 2:
+        nb = 0
+        while n % i == 0:
+            n //= i
+            nb += 1
+            nbf += 1
+        i += 1
+    if nb < 2 and nbf % 2 == 0: return 1
+    if nb < 2 and nbf % 2 == 1: return -1
+    return 0
+
+print(mobius(12), mobius(10), mobius(105))   # 0 1 -1</pre>
+      </div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>nb, nbf, i</td><td>entier</td></tr></table>
+      <p class="small"><span class="g">✔ exécuté</span> et comparé à une version de référence pour <b>tous</b> les n de 2 à 4999 : aucune différence.</p>
+      <div class="warn">astuce : on n'a pas besoin de vérifier que i est premier — quand on arrive à i = 4, tous les 2 ont déjà été retirés, donc 4 ne divise plus n.</div>
+    </div>
+    <div class="viz">
+      <div>n = <span data-picker="n"></span> <span class="small mut">(pas de 1 ; les flèches longues avancent vite)</span></div>
+      <svg id="g" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : Möbius de 1 à 100 (clique sur un nombre)</div>
+    <div class="viz">
+      <svg id="map" width="100%"></svg>
+      <div class="say" id="mapsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const np = TB.picker('n', {min:2, max:999, value:12}, a => { draw(a); drawMap(); });
+function trace(n){
+  const steps = []; let nb = 0, nbf = 0, i = 2, m = n;
+  while (m !== 1 && nb < 2) {
+    nb = 0; const before = m;
+    while (m % i === 0) { m /= i; nb++; nbf++; steps.push({i, m, nb, nbf}); }
+    i++;
+  }
+  const res = (nb < 2 && nbf % 2 === 0) ? 1 : (nb < 2 ? -1 : 0);
+  return { steps, res, nb, nbf };
+}
+function draw(anim){
+  const n = np.get(), svg = TB.$('g'), { steps, res, nbf } = trace(n);
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), node = TB.css('--node');
+  const W = 860, rowH = 54, H = Math.max(2, steps.length + 1) * rowH + 70;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); VZ.stop(svg);
+  const rows = [`<rect x="20" y="10" width="120" height="38" rx="18" fill="${node}" stroke="${ink}" stroke-width="2.5"/><text x="80" y="36" text-anchor="middle" fill="${ink}" font-size="20">${n}</text>`];
+  let prev = n;
+  steps.forEach((s, k) => {
+    const y = 10 + (k+1)*rowH, rep = s.nb >= 2, col = rep ? red : ink;
+    rows.push(`<line x1="80" y1="${y-6}" x2="80" y2="${y}" stroke="${mut}"/>` +
+      `<text x="160" y="${y-14}" fill="${mut}" font-size="15">${prev} ÷ ${s.i}</text>` +
+      `<circle cx="${280 + 0}" cy="${y-18}" r="18" fill="${node}" stroke="${col}" stroke-width="2.5"/><text x="280" y="${y-12}" text-anchor="middle" fill="${col}" font-size="17">${s.i}</text>` +
+      `<rect x="20" y="${y}" width="120" height="38" rx="18" fill="${node}" stroke="${s.m===1?green:ink}" stroke-width="2"/><text x="80" y="${y+26}" text-anchor="middle" fill="${s.m===1?green:ink}" font-size="18">${s.m}</text>` +
+      `<text x="320" y="${y-12}" fill="${col}" font-size="15">nb = ${s.nb}${rep ? '  ← répétition ! on s\'arrête' : ''}</text>` +
+      `<text x="560" y="${y-12}" fill="${mut}" font-size="15">nbf = ${s.nbf}</text>`);
+    prev = s.m;
+  });
+  const fy = H - 18, resCol = res === 0 ? red : green;
+  const factors = steps.map(s => s.i).join(' × ');
+  rows.push(`<text x="20" y="${fy}" fill="${resCol}" font-size="20">${n} = ${factors}${prev !== 1 ? ' × …' : ''}  →  Möbius(${n}) = ${res}</text>`);
+  if (!anim) VZ.set(svg, rows.join(''));
+  else { VZ.set(svg, ''); rows.forEach((r,k) => VZ.later(svg, () => VZ.add(svg, r), 100 + k*420)); }
+  const why = res === 0 ? 'un facteur premier se répète' : `${nbf} facteur(s) distinct(s), nombre ${nbf % 2 ? 'impair' : 'pair'}`;
+  TB.$('say').innerHTML = `Möbius(${n}) = <b>${res}</b> car ${why}`;
+}
+TB.onRedraw(draw);
+
+function drawMap(){
+  const svg = TB.$('map'), W = 860, c = 80, ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), node = TB.css('--node');
+  svg.setAttribute('viewBox', `0 0 ${W} ${10*44+50}`);
+  const cur = np.get(); let s = '', cnt = {1:0,'-1':0,0:0};
+  for (let n = 1; n <= 100; n++) {
+    const m = n === 1 ? 1 : trace(n).res, k = n-1, x = 30 + (k%10)*c, y = 10 + Math.floor(k/10)*44, col = m === 1 ? green : m === -1 ? red : mut;
+    cnt[m]++;
+    s += `<g data-n="${n}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${c-8}" height="36" rx="9" fill="${m===0?'transparent':col}" fill-opacity="${m===0?0:.18}" stroke="${n===cur?ink:col}" stroke-width="${n===cur?3.5:1.5}" stroke-opacity="${m===0&&n!==cur?.4:1}"/><text x="${x+(c-8)/2}" y="${y+25}" text-anchor="middle" fill="${m===0?mut:col}" font-size="17">${n}</text></g>`;
+  }
+  s += `<text x="30" y="${10*44+38}" fill="${green}" font-size="16">■ μ = 1 : ${cnt[1]}</text><text x="230" y="${10*44+38}" fill="${red}" font-size="16">■ μ = −1 : ${cnt[-1]}</text><text x="440" y="${10*44+38}" fill="${mut}" font-size="16">□ μ = 0 : ${cnt[0]} (facteur répété)</text>`;
+  VZ.set(svg, s);
+  TB.$('mapsay').innerHTML = `vert = nombre pair de facteurs premiers distincts · rouge = nombre impair · gris = un facteur se répète (4, 9, 12…)`;
+}
+TB.$('map').addEventListener('click', e => { const g = e.target.closest('[data-n]'); if (g && +g.dataset.n >= 2) np.set(+g.dataset.n, true); });
+TB.onRedraw(drawMap);
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 42 · Ex 3 — La Reine</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 42 · Ex 3 — La Reine aux échecs</h1>
+      <div class="meta">Matrices</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Aux échecs, la Reine se déplace d'autant de cases qu'elle veut : horizontalement, verticalement et en diagonale.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>l'échiquier est une matrice <b>E</b> de <b>8 × 8</b> caractères (type Mat)</li>
+    <li>la Reine est dans la case <b>E[L, C]</b> ; L et C sont passés en paramètres</li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>L = 4, C = 3 → 25 cases marquées "X"</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Remplir toutes les cases de E avec un <b>espace</b>.</li>
+    <li>Mettre <b>"R"</b> dans la case E[L, C].</li>
+    <li>Mettre <b>"X"</b> dans chaque case que la Reine peut atteindre en un coup (sa ligne, sa colonne et ses deux diagonales).</li>
+    <li>Afficher la matrice E.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">★</span> Comprendre : clique sur une case pour y placer la Reine</div>
+    <div class="viz">
+      <div>L = <span data-picker="L"></span> &nbsp; C = <span data-picker="C"></span> &nbsp; <button class="b" id="replay">▶ rejouer</button></div>
+      <svg id="board" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Procédure Echec (E, L, C)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+      <div class="methods">
+      <div class="method" data-title="Une condition par case" data-idea="on parcourt les 64 cases ; une case est atteinte si elle est sur la même ligne, la même colonne, ou une des deux diagonales (i − j = L − C ou i + j = L + C).">
+        <div class="tabs"><button class="on" data-pane="m3a">algorithme</button><button data-pane="m3p">python</button></div>
+        <div class="pane on" id="m3a">
+<pre><u>Procédure</u> Echec (<span class="r">@</span>E : Mat ; L, C : entier)
+<u>Début</u>
+    <u>Pour</u> i <u>de</u> 1 <u>à</u> 8 <u>faire</u>
+        <u>Pour</u> j <u>de</u> 1 <u>à</u> 8 <u>faire</u>
+            <u>Si</u> i = L <u>et</u> j = C <u>alors</u>
+                E[i, j] ← "R"
+            <u>Sinon si</u> i = L <u>ou</u> j = C <u>ou</u> i − j = L − C <u>ou</u> i + j = L + C <u>alors</u>
+                E[i, j] ← "X"
+            <u>Sinon</u>
+                E[i, j] ← " "
+            <u>FinSi</u>
+        <u>FinPour</u>
+    <u>FinPour</u>
+    <u>Pour</u> i <u>de</u> 1 <u>à</u> 8 <u>faire</u>                  <span class="c">← affichage</span>
+        <u>Pour</u> j <u>de</u> 1 <u>à</u> 8 <u>faire</u>  Écrire(E[i, j])  <u>FinPour</u>
+        Écrire_nl()
+    <u>FinPour</u>
+<u>Fin</u></pre>
+        </div>
+        <div class="pane" id="m3p">
+<pre class="py">def echec(L, C):
+    E = [[" "] * 9 for _ in range(9)]          # indices 1..8
+    for i in range(1, 9):
+        for j in range(1, 9):
+            if (i, j) == (L, C):
+                E[i][j] = "R"
+            elif i == L or j == C or i - j == L - C or i + j == L + C:
+                E[i][j] = "X"
+    for i in range(1, 9):
+        print(" ".join(E[i][1:]))
+
+echec(4, 3)</pre>
+        </div>
+        <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>i, j</td><td>entier</td></tr></table>
+      </div>
+      <div class="method" data-title="Partir de la Reine" data-idea="on part de la case de la Reine et on avance dans chaque direction (ligne, colonne, puis les diagonales vers le haut et vers le bas) en s'arrêtant au bord.">
+<div class="tabs"><button class="on" data-pane="tp5a">algorithme</button><button data-pane="tp5p">python</button></div>
+<div class="pane on" id="tp5a">
+<pre><span class="c">après avoir rempli E de " " et mis E[L, C] ← "R" :</span>
+<u>Pour</u> i <u>de</u> 1 <u>à</u> 8 <u>faire</u>                    <span class="c">← ligne et colonne</span>
+    <u>Si</u> i ≠ C <u>alors</u> E[L, i] ← "X" <u>FinSi</u>
+    <u>Si</u> i ≠ L <u>alors</u> E[i, C] ← "X" <u>FinSi</u>
+<u>FinPour</u>
+c1 ← C − 1 ; c2 ← C + 1
+<u>Pour</u> i <u>de</u> L − 1 <u>à</u> 1 (pas = −1) <u>faire</u>     <span class="c">← diagonales vers le haut</span>
+    <u>Si</u> c1 > 0 <u>alors</u> E[i, c1] ← "X" ; c1 ← c1 − 1 <u>FinSi</u>
+    <u>Si</u> c2 ≤ 8 <u>alors</u> E[i, c2] ← "X" ; c2 ← c2 + 1 <u>FinSi</u>
+<u>FinPour</u>
+c1 ← C − 1 ; c2 ← C + 1
+<u>Pour</u> i <u>de</u> L + 1 <u>à</u> 8 <u>faire</u>                <span class="c">← diagonales vers le bas</span>
+    <u>Si</u> c1 > 0 <u>alors</u> E[i, c1] ← "X" ; c1 ← c1 − 1 <u>FinSi</u>
+    <u>Si</u> c2 ≤ 8 <u>alors</u> E[i, c2] ← "X" ; c2 ← c2 + 1 <u>FinSi</u>
+<u>FinPour</u></pre>
+</div>
+<div class="pane" id="tp5p">
+<pre class="py">def echec2(L, C):
+    E = [[&quot; &quot;] * 9 for _ in range(9)]      # indices 1..8
+    E[L][C] = &quot;R&quot;
+    for i in range(1, 9):                  # ligne et colonne
+        if i != C:
+            E[L][i] = &quot;X&quot;
+        if i != L:
+            E[i][C] = &quot;X&quot;
+    c1, c2 = C - 1, C + 1
+    for i in range(L - 1, 0, -1):          # diagonales vers le haut
+        if c1 &gt; 0:
+            E[i][c1] = &quot;X&quot;; c1 = c1 - 1
+        if c2 &lt;= 8:
+            E[i][c2] = &quot;X&quot;; c2 = c2 + 1
+    c1, c2 = C - 1, C + 1
+    for i in range(L + 1, 9):              # diagonales vers le bas
+        if c1 &gt; 0:
+            E[i][c1] = &quot;X&quot;; c1 = c1 - 1
+        if c2 &lt;= 8:
+            E[i][c2] = &quot;X&quot;; c2 = c2 + 1
+    for i in range(1, 9):
+        print(&quot; &quot;.join(E[i][1:]))
+
+echec2(4, 3)</pre>
+</div>
+        <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>i, c1, c2</td><td>entier</td></tr></table>
+      </div>
+      </div>
+      <p class="small"><span class="g">✔ exécuté</span> : les deux méthodes donnent la bonne grille pour les <b>64</b> positions possibles.</p>
+      <div class="warn"><b>Piège à éviter :</b> si on parcourt les diagonales avec une boucle qui s'arrête dès que les colonnes sont épuisées, ou avec la condition « c2 &lt; 8 », on oublie des cases (par exemple la colonne 8). Pense à tester la Reine au bord et dans les coins : les deux méthodes ci-dessus donnent la bonne grille pour les 64 positions.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : combien de cases la Reine atteint selon sa place (clique)</div>
+    <div class="viz">
+      <svg id="heat" width="100%"></svg>
+      <div class="say" id="heatsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const Lp = TB.picker('L', {min:1, max:8, value:4}, a => { draw(a); if (window.drawHeat) drawHeat(); });
+const Cp = TB.picker('C', {min:1, max:8, value:3}, a => { draw(a); if (window.drawHeat) drawHeat(); });
+function draw(anim){
+  const L = Lp.get(), C = Cp.get(), red = TB.css('--red'), ink = TB.css('--ink'), hl = TB.css('--hl'), green = TB.css('--green'), orange = TB.css('--orange');
+  let count = 0;
+  VZ.board(TB.$('board'), 8, (i, j) => {
+    if (i === L && j === C) return { text:'♛', fill:hl, color:red, fs:28 };
+    const row = i === L, col = j === C, d1 = i - j === L - C, d2 = i + j === L + C;
+    if (!(row || col || d1 || d2)) return {};
+    count++;
+    const dist = Math.max(Math.abs(i-L), Math.abs(j-C)), colr = (row || col) ? ink : (d1 ? green : orange);
+    return { text:'X', color:colr, delay: anim ? 200 + dist*230 : 0 };
+  }, { size:46, maxW:470, anim, click:(i,j) => { Lp.set(i, true); Cp.set(j, true); } });
+  TB.$('say').innerHTML = `Reine en E[${L}, ${C}] → <b>${count}</b> cases atteignables · ligne/colonne · <span class="g">diagonale \\ (i − j = ${L-C})</span> · <span class="o">diagonale / (i + j = ${L+C})</span>`;
+}
+TB.$('replay').onclick = () => draw(true);
+TB.onRedraw(draw);
+
+function drawHeat(){
+  const svg = TB.$('heat'), cs = 46, ox = 230, ink = TB.css('--ink'), red = TB.css('--red'), mut = TB.css('--muted');
+  svg.setAttribute('viewBox', `0 0 860 ${8*cs+30}`);
+  const L = Lp.get(), C = Cp.get(); let s = '';
+  const n = (i,j) => 14 + Math.min(i-1,j-1) + Math.min(8-i,8-j) + Math.min(i-1,8-j) + Math.min(8-i,j-1);
+  for (let i = 1; i <= 8; i++) for (let j = 1; j <= 8; j++) {
+    const v = n(i,j), t = (v-21)/6, on = i===L && j===C;
+    s += `<g data-i="${i}" data-j="${j}" style="cursor:pointer"><rect x="${ox+(j-1)*cs}" y="${5+(i-1)*cs}" width="${cs-3}" height="${cs-3}" rx="6" fill="${red}" fill-opacity="${.08+t*.6}" stroke="${on?ink:'none'}" stroke-width="3"/><text x="${ox+(j-1)*cs+cs/2-1}" y="${5+(i-1)*cs+29}" text-anchor="middle" fill="${ink}" font-size="17" font-weight="${on?700:400}">${v}</text></g>`;
+  }
+  s += `<text x="${ox-20}" y="60" text-anchor="end" fill="${mut}" font-size="15">bord : 21</text><text x="${ox-20}" y="190" text-anchor="end" fill="${red}" font-size="15">centre : 27</text>`;
+  VZ.set(svg, s);
+  TB.$('heatsay').innerHTML = `Reine en E[${L}, ${C}] → <b>${n(L,C)}</b> cases · plus elle est au centre, plus ses diagonales sont longues (ligne + colonne = toujours 14)`;
+}
+TB.$('heat').addEventListener('click', e => { const g = e.target.closest('[data-i]'); if (g) { Lp.set(+g.dataset.i, false); Cp.set(+g.dataset.j, true); } });
+TB.onRedraw(drawHeat);
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 38 · Ex 1 — Optimisation</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 38 · Ex 1 — Optimisation</h1>
+      <div class="meta">Approximation</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">On cherche le plus grand triangle qu'on peut placer sous une courbe.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>f(x) = −2x⁴ + 2 ; sa courbe coupe l'axe des x en <b>A(−1, 0)</b> et <b>B(1, 0)</b></li>
+    <li><b>P(x<sub>p</sub>, f(x<sub>p</sub>))</b> est un point de la courbe entre A et B, et <b>M(x<sub>p</sub>, 0)</b> est son projeté sur l'axe</li>
+    <li>le triangle AMP est rectangle en M : <b>aire = (x<sub>p</sub> + 1) × f(x<sub>p</sub>) / 2</b></li>
+  </ul>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Écrire le module <b>Aire_triang</b> qui retourne la valeur de x<sub>p</sub>, à <b>10⁻⁵ près</b>, pour laquelle l'aire du triangle AMP est <b>maximale</b>.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">★</span> Comprendre : déplace le point P</div>
+    <div class="viz">
+      <div>x<sub>p</sub> = <span data-picker="xp"></span> <span class="say" id="psay"></span></div>
+      <svg id="g1" width="100%"></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Module Aire_triang</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+      <div class="methods">
+      <div class="method" data-title="Balayage complet" data-idea="on essaie tous les x<sub>p</sub> de −1 à 1 avec un pas de 10⁻⁵ et on garde celui qui donne la plus grande aire.">
+      <div class="tabs"><button class="on" data-pane="a1">algorithme</button><button data-pane="a2">python</button></div>
+      <div class="pane on" id="a1">
+<pre><u>Fonction</u> Aire_triang ( ) : <span class="r">réel</span>
+<u>Début</u>
+    xmax ← −1
+    xp ← −1
+    <u>Répéter</u>
+        xp ← xp + 0.00001                   <span class="c">← pas = précision</span>
+        <u>Si</u> (xp+1)*f(xp)/2 > (xmax+1)*f(xmax)/2 <u>alors</u>
+            xmax ← xp                        <span class="c">← nouveau meilleur</span>
+        <u>FinSi</u>
+    <u>Jusqu'à</u> xp ≥ 1
+    <u>retourner</u> xmax
+<u>Fin</u>
+
+<u>Fonction</u> f (x : réel) : <span class="r">réel</span>
+<u>Début</u>
+    <u>retourner</u> −2 * x*x*x*x + 2
+<u>Fin</u></pre>
+      </div>
+      <div class="pane" id="a2">
+<pre class="py">def f(x):
+    return -2 * x**4 + 2
+
+def aire_triang():
+    xmax = xp = -1
+    while True:
+        xp += 0.00001
+        if (xp + 1) * f(xp) / 2 > (xmax + 1) * f(xmax) / 2:
+            xmax = xp
+        if xp >= 1:
+            return xmax
+
+print(round(aire_triang(), 5))   # 0.53156</pre>
+      </div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>xp, xmax</td><td>réel</td></tr><tr><td>f</td><td>fonction</td></tr></table>
+      <p class="small">Résultat : <span class="box">x<sub>p</sub> ≈ 0.53156</span> → aire max ≈ 1.40928 <span class="g">✔ exécuté</span></p>
+      <p class="small mut">Vérification : la valeur exacte annule la dérivée de l'aire, −10x⁴ − 8x³ + 2 = 0 → x ≈ 0.531564.</p>
+      </div>
+      <div class="method" data-title="Arrêt au sommet" data-idea="l'aire monte puis descend : on avance tant qu'elle augmente, et on s'arrête dès qu'elle diminue.">
+<div class="tabs"><button class="on" data-pane="tp1a">algorithme</button><button data-pane="tp1p">python</button></div>
+<div class="pane on" id="tp1a">
+<pre><u>Fonction</u> Aire_triang ( ) : <span class="r">réel</span>
+<u>Début</u>
+    xp ← −1
+    <u>Répéter</u>
+        xprec ← xp
+        xp ← xp + 0.00001
+    <u>Jusqu'à</u> (xp+1)*f(xp)/2 &lt; (xprec+1)*f(xprec)/2
+    <u>retourner</u> xprec
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp1p">
+<pre class="py">def f(x):
+    return -2 * x**4 + 2
+
+def aire_triang():
+    xp = -1
+    while True:
+        xprec = xp
+        xp = xp + 0.00001
+        if (xp + 1) * f(xp) / 2 &lt; (xprec + 1) * f(xprec) / 2:
+            return xprec          # l&#x27;aire a diminué : le sommet est xprec
+
+print(round(aire_triang(), 5))   # 0.53156</pre>
+</div>
+        <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>xp, xprec</td><td>réel</td></tr><tr><td>f</td><td>fonction</td></tr></table>
+        <p class="small">Même résultat, <span class="box">x<sub>p</sub> ≈ 0.53156</span>, avec moins d'essais : <b>153 157</b> au lieu de 200 000, car on s'arrête au sommet. <span class="g">✔ exécuté</span></p>
+        <div class="warn">ne marche que si la courbe de l'aire n'a qu'un seul sommet (sinon on s'arrête au premier « petit » sommet).</div>
+      </div>
+      </div>
+    </div>
+    <div class="viz">
+      <div>Balayage avec un pas de <span data-picker="pas"></span> <button class="b" id="run">▶ lancer</button></div>
+      <svg id="g2" width="100%"></svg>
+      <div class="say" id="ssay"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : la courbe de l'aire (suit x<sub>p</sub> du dessus)</div>
+    <div class="viz">
+      
+      <svg id="acurve" width="100%"></svg>
+      <div class="say" id="acurvesay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const f = x => -2*x**4 + 2, aire = x => (x+1)*f(x)/2, XBEST = 0.531564;
+const xp = TB.picker('xp', {min:-1, max:1, step:0.05, value:0.2, fmt:v => v.toFixed(2)}, () => { draw1(); drawA(); });
+function draw1(){
+  const P = VZ.plot(TB.$('g1'), [-1.6, 1.6], [-0.6, 2.4], {H:330});
+  const x = xp.get(), y = f(x), red = TB.css('--red'), ink = TB.css('--ink'), green = TB.css('--green'), hl = TB.css('--hl');
+  let s = P.s + P.curve(f);
+  s += `<path d="M${P.X(-1)},${P.Y(0)} L${P.X(x)},${P.Y(0)} L${P.X(x)},${P.Y(y)} Z" fill="${hl}" fill-opacity=".8" stroke="${red}" stroke-width="2.5"/>`;
+  s += `<line x1="${P.X(XBEST)}" y1="${P.Y(0)}" x2="${P.X(XBEST)}" y2="${P.Y(f(XBEST))}" stroke="${green}" stroke-width="2" stroke-dasharray="5 5"/>`;
+  [['A',-1,0],['M',x,0],['P',x,y],['B',1,0]].forEach(([n,a,b]) => s += `<circle cx="${P.X(a)}" cy="${P.Y(b)}" r="5" fill="${n==='P'?red:ink}"/><text x="${P.X(a)+8}" y="${P.Y(b)-8}" fill="${n==='P'?red:ink}" font-size="16">${n}</text>`);
+  s += `<text x="${P.X(XBEST)+6}" y="${P.Y(0)-6}" fill="${green}" font-size="13">meilleur x ≈ 0.53</text>`;
+  VZ.set(TB.$('g1'), s);
+  TB.$('psay').innerHTML = `→ aire = <b>${aire(x).toFixed(4)}</b>` + (Math.abs(x-XBEST) < 0.03 ? ' <span class="g">presque le max !</span>' : '');
+}
+const pas = TB.picker('pas', {min:0, max:3, value:1, fmt:v => ['0.2','0.1','0.05','0.01'][v]}, () => draw2(false));
+function draw2(run){
+  const svg = TB.$('g2'), P = VZ.plot(svg, [-1.1, 1.1], [-0.2, 1.6], {H:280}), step = [0.2,0.1,0.05,0.01][pas.get()];
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted');
+  const base = P.s + P.curve(aire, -1, 1, mut, 'stroke-dasharray="4 4"') + `<text x="${P.X(-1)+6}" y="${P.Y(1.5)}" fill="${mut}" font-size="14">courbe de l'aire(x)</text>`;
+  const pts = []; let best = -1;
+  for (let x = -1; x <= 1 + 1e-9; x += step) { const a = aire(x); if (a > aire(best)) best = x; pts.push([x, a, best]); }
+  const cursor = k => {
+    const [x, a, b] = pts[k];
+    return `<line x1="${P.X(x)}" y1="${P.Y(0)}" x2="${P.X(x)}" y2="${P.Y(a)}" stroke="${ink}" stroke-width="1.5"/>` +
+      `<circle cx="${P.X(b)}" cy="${P.Y(aire(b))}" r="8" fill="none" stroke="${red}" stroke-width="3"/><text x="${P.X(b)+10}" y="${P.Y(aire(b))-10}" fill="${red}" font-size="15">xmax = ${b.toFixed(3)}</text>`;
+  };
+  const dot = ([x, a]) => `<circle cx="${P.X(x)}" cy="${P.Y(a)}" r="4" fill="${ink}"/>`;
+  const say = k => { const [x, a, b] = pts[k];
+    TB.$('ssay').innerHTML = `xp = ${x.toFixed(3)} · aire = ${a.toFixed(4)} · <span class="r">meilleur jusqu'ici : xmax = ${b.toFixed(3)}</span>` + (k === pts.length-1 ? ` · <span class="g">fin : ${pts.length} essais, écart avec 0.53156 = ${Math.abs(b-XBEST).toFixed(3)}</span>` : ''); };
+  if (!run) { VZ.set(svg, base + pts.map(dot).join('') + cursor(pts.length-1)); say(pts.length-1); return; }
+  VZ.set(svg, base + '<g data-layer="dots"></g><g data-layer="cur"></g>');
+  const dots = VZ.layer(svg, 'dots'), cur = VZ.layer(svg, 'cur'), dt = Math.max(25, 2400 / pts.length);
+  pts.forEach((p, k) => VZ.later(svg, () => { VZ.add(dots, dot(p)); VZ.set(cur, cursor(k)); say(k); }, 150 + k*dt));
+}
+TB.$('run').onclick = () => draw2(true);
+TB.onRedraw(draw1); TB.onRedraw(() => draw2(false));
+
+function drawA(){
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl'), node = TB.css('--node');
+  const svg = TB.$('acurve'), P = VZ.plot(svg, [-1.1, 1.1], [-0.1, 1.6], {H:300}), x = xp.get(), y = aire(x);
+  const d = (aire(x+1e-4) - aire(x-1e-4)) / 2e-4;
+  let s = P.s + P.curve(aire, -1, 1, ink);
+  s += `<line x1="${P.X(XBEST)}" x2="${P.X(XBEST)}" y1="${P.Y(0)}" y2="${P.Y(aire(XBEST))}" stroke="${green}" stroke-dasharray="5 5"/><circle cx="${P.X(XBEST)}" cy="${P.Y(aire(XBEST))}" r="6" fill="${green}"/><text x="${P.X(XBEST)+10}" y="${P.Y(aire(XBEST))-10}" fill="${green}" font-size="15">max ≈ 1.409</text>`;
+  const t = 0.18; s += `<line x1="${P.X(x-t)}" y1="${P.Y(y-d*t)}" x2="${P.X(x+t)}" y2="${P.Y(y+d*t)}" stroke="${red}" stroke-width="2.5"/>`;
+  s += `<circle cx="${P.X(x)}" cy="${P.Y(y)}" r="8" fill="${red}"/>`;
+  VZ.set(svg, s);
+  TB.$('acurvesay').innerHTML = `x<sub>p</sub> = ${x.toFixed(2)} → aire = <b>${y.toFixed(4)}</b> · ` + (Math.abs(d) < 0.15 ? '<span class="g">on est presque au sommet</span>' : d > 0 ? '<span class="g">l\'aire monte ↗ : continuer vers la droite</span>' : '<span class="r">l\'aire descend ↘ : le sommet est passé</span>');
+}
+TB.onRedraw(drawA);
+</script>
+</body>
+</html>

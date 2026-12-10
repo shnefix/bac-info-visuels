@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 47 · Ex 1 — Takuzu</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 47 · Ex 1 — Takuzu</h1>
+      <div class="meta">Matrices + chaînes + fichiers</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Le <b>Takuzu</b> est une grille remplie de 0 et de 1 qui doit respecter deux règles.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>règle 1 : <b>jamais trois chiffres identiques à la suite</b>, ni en ligne ni en colonne</li>
+    <li>règle 2 : <b>autant de 0 que de 1</b> dans chaque ligne et chaque colonne</li>
+    <li><b>Mat</b> = tableau de 10 × 10 entiers ; la grille utilisée a une taille n × n</li>
+  </ul>
+  <h3>Exemple</h3>
+  <p>11101001101101 → 0011 1010 0110 1101 → 3A6D · la ligne 010011 est sauvegardée « 13 »</p>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Écrire la fonction <b>verifTakuzu(M, n)</b> qui retourne Vrai si la grille M est valide.</li>
+    <li>Écrire la fonction <b>binDec(bin)</b> qui convertit un nombre binaire en hexadécimal : compléter à gauche avec des 0, découper en blocs de 4 bits depuis la droite, convertir chaque bloc.</li>
+    <li>Écrire la procédure <b>sauvegarder(M, n)</b> qui écrit dans <b>Takuzu.txt</b> la taille n sur la 1ʳᵉ ligne, puis chaque ligne de M en hexadécimal.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">★</span> Joue : clique sur une case pour inverser 0 ↔ 1</div>
+    <div class="viz">
+      <div class="btns"><button class="b" id="valid">grille valide</button><button class="b" id="invalid">grille invalide</button></div>
+      <svg id="board" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Fonction verifTakuzu (M, n)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp10a">algorithme</button><button data-pane="tp10p">python</button></div>
+<div class="pane on" id="tp10a">
+<pre><u>Fonction</u> verifTakuzu (M : Mat ; N : entier) : <span class="r">Booléen</span>
+<u>Début</u>
+    i ← 0
+    Test ← N Mod 2 = 0
+    <u>Tantque</u> i &lt; N <u>et</u> Test <u>faire</u>
+        ch ← "" ; ch1 ← ""
+        <u>Pour</u> j <u>de</u> 0 <u>à</u> N − 1 <u>faire</u>
+            ch ← ch + Convch(M[i, j])        <span class="c">← ligne i</span>
+            ch1 ← ch1 + Convch(M[j, i])      <span class="c">← colonne i</span>
+        <u>FinPour</u>
+        Test ← Verif(ch) <u>et</u> Verif(ch1)
+        i ← i + 1
+    <u>FinTantque</u>
+    <u>retourner</u> Test
+<u>Fin</u>
+
+<u>Fonction</u> Verif (ch : chaîne) : <span class="r">Booléen</span>
+<u>Début</u>
+    Test ← pos("000", ch) = −1 <u>et</u> pos("111", ch) = −1
+    <u>Si</u> Test <u>alors</u>
+        nb1 ← 0
+        <u>Pour</u> i <u>de</u> 0 <u>à</u> long(ch) − 1 <u>faire</u>  nb1 ← nb1 + Valeur(ch[i])  <u>FinPour</u>
+        Test ← nb1 = long(ch) Div 2
+    <u>FinSi</u>
+    <u>retourner</u> Test
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp10p">
+<pre class="py">def verif_takuzu(M, n):
+    i = 0
+    test = n % 2 == 0
+    while i &lt; n and test:
+        ch = ch1 = &quot;&quot;
+        for j in range(n):
+            ch = ch + str(M[i][j])        # ligne i
+            ch1 = ch1 + str(M[j][i])      # colonne i
+        test = verif(ch) and verif(ch1)
+        i = i + 1
+    return test
+
+def verif(ch):
+    test = ch.find(&quot;000&quot;) == -1 and ch.find(&quot;111&quot;) == -1
+    if test:
+        nb1 = 0
+        for i in range(len(ch)):
+            nb1 = nb1 + int(ch[i])
+        test = nb1 == len(ch) // 2
+    return test</pre>
+</div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>i, j, nb1</td><td>entier</td></tr><tr><td>ch, ch1</td><td>chaîne</td></tr><tr><td>Test</td><td>booléen</td></tr><tr><td>Verif</td><td>fonction</td></tr></table>
+      <p class="small"><span class="g">✔ exécuté</span> : grille valide de l'énoncé → Vrai · grille invalide → Faux</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">2a)</span> Fonction binDec (bin) → hexadécimal</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="methods">
+      <div class="method" data-title="Formule directe" data-idea="chaque bloc de 4 bits b₀b₁b₂b₃ vaut b₀×8 + b₁×4 + b₂×2 + b₃×1, écrit d'un seul coup.">
+<div class="tabs"><button class="on" data-pane="tp11a">algorithme</button><button data-pane="tp11p">python</button></div>
+<div class="pane on" id="tp11a">
+<pre><u>Fonction</u> binDec (bin : entier) : <span class="r">chaîne</span>
+<u>Début</u>
+    ch ← Convch(bin)
+    <u>Tantque</u> long(ch) Mod 4 ≠ 0 <u>faire</u>  ch ← "0" + ch  <u>FinTantque</u>
+    res ← "" ; V ← "0123456789ABCDEF"
+    <u>Pour</u> i <u>de</u> long(ch) − 4 <u>à</u> 0 (pas = −4) <u>faire</u>
+        bloc ← Sous_chaîne(ch, i, i + 4)
+        x ← Valeur(bloc[0])*8 + Valeur(bloc[1])*4 + Valeur(bloc[2])*2 + Valeur(bloc[3])
+        res ← V[x] + res
+    <u>FinPour</u>
+    <u>retourner</u> res
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp11p">
+<pre class="py">def bin_dec(b):
+    ch = str(b)
+    while len(ch) % 4 != 0:
+        ch = &quot;0&quot; + ch                     # compléter à gauche
+    res = &quot;&quot;
+    V = &quot;0123456789ABCDEF&quot;
+    for i in range(len(ch) - 4, -1, -4):
+        bloc = ch[i:i + 4]
+        x = int(bloc[0])*8 + int(bloc[1])*4 + int(bloc[2])*2 + int(bloc[3])
+        res = V[x] + res
+    return res
+
+print(bin_dec(11101001101101))   # 3A6D</pre>
+</div>
+      </div>
+      <div class="method" data-title="Boucle sur les poids" data-idea="même calcul, mais avec une boucle : le poids p commence à 8 et est divisé par 2 à chaque bit.">
+<div class="tabs"><button class="on" data-pane="tp12a">algorithme</button><button data-pane="tp12p">python</button></div>
+<div class="pane on" id="tp12a">
+<pre><u>Fonction</u> binDec (bin : entier) : <span class="r">chaîne</span>
+<u>Début</u>
+    ch ← Convch(bin)
+    <u>Tantque</u> long(ch) Mod 4 ≠ 0 <u>faire</u>  ch ← "0" + ch  <u>FinTantque</u>
+    res ← "" ; V ← "0123456789ABCDEF"
+    <u>Pour</u> i <u>de</u> long(ch) − 4 <u>à</u> 0 (pas = −4) <u>faire</u>
+        bloc ← Sous_chaîne(ch, i, i + 4)
+        x ← 0 ; p ← 8
+        <u>Pour</u> j <u>de</u> 0 <u>à</u> 3 <u>faire</u>              <span class="c">← poids 8, 4, 2, 1</span>
+            x ← x + Valeur(bloc[j]) * p
+            p ← p Div 2
+        <u>FinPour</u>
+        res ← V[x] + res
+    <u>FinPour</u>
+    <u>retourner</u> res
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp12p">
+<pre class="py">def bin_dec(b):
+    ch = str(b)
+    while len(ch) % 4 != 0:
+        ch = &quot;0&quot; + ch
+    res = &quot;&quot;
+    V = &quot;0123456789ABCDEF&quot;
+    for i in range(len(ch) - 4, -1, -4):
+        bloc = ch[i:i + 4]
+        x, p = 0, 8
+        for j in range(4):                # poids 8, 4, 2, 1
+            x = x + int(bloc[j]) * p
+            p = p // 2
+        res = V[x] + res
+    return res
+
+print(bin_dec(11101001101101))   # 3A6D</pre>
+</div>
+      </div>
+      </div>
+      <p class="small"><span class="g">✔ exécuté</span> : 11101001101101 → <span class="box">3A6D</span></p>
+    </div>
+    <div class="viz">
+      <div>ligne <span data-picker="row"></span> de la grille ci-dessus</div>
+      <svg id="hex" width="100%"></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">2b)</span> Procédure sauvegarder (M, n)</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+<div class="tabs"><button class="on" data-pane="tp13a">algorithme</button><button data-pane="tp13p">python</button></div>
+<div class="pane on" id="tp13a">
+<pre><u>Procédure</u> sauvegarder (M : Mat ; n : entier)
+<u>Début</u>
+    Ouvrir("Takuzu.txt", F, "w")
+    Écrire_nl(F, Convch(n))                     <span class="c">← 1ʳᵉ ligne : la taille</span>
+    <u>Pour</u> i <u>de</u> 0 <u>à</u> n − 1 <u>faire</u>
+        ch ← ""
+        <u>Pour</u> j <u>de</u> 0 <u>à</u> n − 1 <u>faire</u>  ch ← ch + Convch(M[i, j])  <u>FinPour</u>
+        Écrire_nl(F, binDec(Valeur(ch)))
+    <u>FinPour</u>
+    Fermer(F)
+<u>Fin</u></pre>
+</div>
+<div class="pane" id="tp13p">
+<pre class="py">def sauvegarder(M, n):
+    f = open(&quot;Takuzu.txt&quot;, &quot;w&quot;)
+    f.write(str(n) + &quot;\n&quot;)               # 1re ligne : la taille
+    for i in range(n):
+        ch = &quot;&quot;
+        for j in range(n):
+            ch = ch + str(M[i][j])
+        f.write(bin_dec(int(ch)) + &quot;\n&quot;)
+    f.close()</pre>
+</div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>F</td><td>fichier texte</td></tr><tr><td>i, j</td><td>entier</td></tr><tr><td>ch</td><td>chaîne</td></tr><tr><td>binDec</td><td>fonction</td></tr></table>
+      <p class="small">Contenu obtenu pour la grille valide : <b>6 · 13 · 25 · 2A · 15 · 2C · 1A</b> <span class="g">✔</span></p>
+      <div class="warn">Valeur("010011") perd le 0 de tête (→ 10011), mais binDec le rajoute en complétant à 4 bits : le résultat reste juste.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : binaire → hexadécimal, bloc par bloc</div>
+    <div class="viz">
+      <div>nombre = <span data-picker="bv"></span></div>
+      <svg id="bh" width="100%"></svg>
+      <div class="say" id="bhsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const VALID = [[0,1,0,0,1,1],[1,0,0,1,0,1],[1,0,1,0,1,0],[0,1,0,1,0,1],[1,0,1,1,0,0],[0,1,1,0,1,0]];
+const INVALID = [[0,1,0,1,1,0],[0,0,0,1,0,1],[1,0,1,0,1,1],[0,1,0,1,0,1],[1,0,0,1,0,0],[0,1,1,0,1,0]];
+let M = VALID.map(r => r.slice());
+function problems(){
+  const n = M.length, bad = new Set(), msgs = [];
+  const check = (cells, label) => {
+    const ch = cells.map(([i,j]) => M[i][j]).join('');
+    for (let k = 0; k + 2 < ch.length; k++) if (ch[k] === ch[k+1] && ch[k] === ch[k+2]) { [k,k+1,k+2].forEach(t => bad.add(cells[t].join(','))); msgs.push(`${label} : trois ${ch[k]} consécutifs`); }
+    const ones = [...ch].filter(c => c === '1').length;
+    if (ones !== ch.length/2) { cells.forEach(c => bad.add(c.join(',') + '#')); msgs.push(`${label} : ${ones} « 1 » et ${ch.length-ones} « 0 »`); }
+  };
+  for (let i = 0; i < n; i++) { check([...Array(n)].map((_,j) => [i,j]), `ligne ${i}`); check([...Array(n)].map((_,j) => [j,i]), `colonne ${i}`); }
+  return { bad, msgs: [...new Set(msgs)] };
+}
+function draw(){
+  const { bad, msgs } = problems(), red = TB.css('--red'), ink = TB.css('--ink'), hl = TB.css('--hl'), green = TB.css('--green');
+  VZ.board(TB.$('board'), 6, (i, j) => {
+    const k = i + ',' + j, run = bad.has(k), cnt = bad.has(k + '#');
+    return { text: M[i][j], color: run ? red : ink, bold: run, fill: run ? hl : (cnt ? 'rgba(239,108,0,.12)' : '') };
+  }, { base:0, size:50, maxW:420, click:(i,j) => { M[i][j] ^= 1; draw(); drawHex(); } });
+  TB.$('say').innerHTML = msgs.length ? `<span class="r">verifTakuzu → Faux</span> · ${msgs.slice(0,4).join(' · ')}${msgs.length > 4 ? ' · …' : ''}` : `<span class="g">verifTakuzu → Vrai ✔</span> · aucune suite de trois, autant de 0 que de 1 partout`;
+}
+const rowP = TB.picker('row', {min:0, max:5, value:0}, () => drawHex(true));
+function drawHex(anim){
+  const svg = TB.$('hex'), r = M[rowP.get()].join(''), ch = r.padStart(Math.ceil(r.length/4)*4, '0');
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), node = TB.css('--node');
+  const W = 860; svg.setAttribute('viewBox', `0 0 ${W} 190`); VZ.stop(svg);
+  const bw = 44, blocks = ch.length/4, total = ch.length*bw + (blocks-1)*30, x0 = (W - total)/2;
+  let s = `<text x="${W/2}" y="22" text-anchor="middle" fill="${mut}" font-size="15">ligne ${rowP.get()} : "${r}" → compléter à ${ch.length} bits : "${ch}"</text>`;
+  const parts = []; let hex = '';
+  for (let b = 0; b < blocks; b++) {
+    const bits = ch.slice(b*4, b*4+4), val = bits[0]*8 + bits[1]*4 + bits[2]*2 + +bits[3], H = '0123456789ABCDEF'[val];
+    hex += H; const bx = x0 + b*(4*bw + 30);
+    let p = '';
+    [...bits].forEach((bit, k) => {
+      const pad = b === 0 && b*4+k < ch.length - r.length;
+      p += `<rect x="${bx + k*bw}" y="40" width="${bw-4}" height="40" rx="8" fill="${node}" stroke="${pad ? mut : ink}" stroke-dasharray="${pad ? '4 4' : ''}" stroke-width="2"/><text x="${bx + k*bw + bw/2 - 2}" y="67" text-anchor="middle" fill="${pad ? mut : ink}" font-size="20">${bit}</text><text x="${bx + k*bw + bw/2 - 2}" y="98" text-anchor="middle" fill="${mut}" font-size="12">×${[8,4,2,1][k]}</text>`;
+    });
+    p += `<text x="${bx + 2*bw - 2}" y="128" text-anchor="middle" fill="${ink}" font-size="16">= ${val}</text><circle cx="${bx + 2*bw - 2}" cy="160" r="20" fill="${node}" stroke="${red}" stroke-width="2.5"/><text x="${bx + 2*bw - 2}" y="167" text-anchor="middle" fill="${red}" font-size="20">${H}</text>`;
+    parts.push(p);
+  }
+  parts.push(`<text x="${W - 20}" y="167" text-anchor="end" fill="${green}" font-size="20">→ "${hex}"</text>`);
+  if (anim) { VZ.set(svg, s); parts.forEach((p,k) => VZ.later(svg, () => VZ.add(svg, p), 250 + k*450)); }
+  else VZ.set(svg, s + parts.join(''));
+}
+TB.$('valid').onclick = () => { M = VALID.map(r => r.slice()); draw(); drawHex(); };
+TB.$('invalid').onclick = () => { M = INVALID.map(r => r.slice()); draw(); drawHex(); };
+TB.onRedraw(draw); TB.onRedraw(drawHex);
+
+const bv = TB.picker('bv', {min:0, max:255, value:45}, a => drawBH(a));
+function drawBH(anim){
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted'), hl = TB.css('--hl'), node = TB.css('--node');
+  const svg = TB.$('bh'), v = bv.get(), bits = v.toString(2), pad = bits.padStart(Math.ceil(bits.length/4)*4, '0');
+  svg.setAttribute('viewBox', '0 0 860 200');
+  const blocks = pad.match(/.{4}/g), W = 44; let s = '', x0 = 430 - pad.length*W/2 - (blocks.length-1)*12;
+  blocks.forEach((b,q) => {
+    const bx = x0 + q*(4*W+24), val = parseInt(b,2);
+    [...b].forEach((c,j) => { const added = q*4+j < pad.length - bits.length; s += `<rect x="${bx+j*W}" y="20" width="${W-4}" height="44" rx="7" fill="${c==='1'?hl:'transparent'}" stroke="${added?mut:ink}" stroke-dasharray="${added?'4 4':''}"/><text x="${bx+j*W+W/2-2}" y="50" text-anchor="middle" fill="${added?mut:ink}" font-size="22">${c}</text><text x="${bx+j*W+W/2-2}" y="82" text-anchor="middle" fill="${mut}" font-size="13">×${8>>j}</text>`; });
+    s += `<path d="M${bx+4} 92 Q${bx+2*W-2} 112 ${bx+4*W-8} 92" fill="none" stroke="${red}"/><text x="${bx+2*W-2}" y="135" text-anchor="middle" fill="${ink}" font-size="16">= ${val}</text><text x="${bx+2*W-2}" y="178" text-anchor="middle" fill="${red}" font-size="34">${'0123456789ABCDEF'[val]}</text>`;
+  });
+  VZ.set(svg, s);
+  TB.$('bhsay').innerHTML = `${v} = <b>${bits}</b>₂ → complété à gauche : ${pad} → <span class="r"><b>${v.toString(16).toUpperCase()}</b></span>₁₆ · les cases pointillées sont les 0 ajoutés`;
+}
+TB.onRedraw(drawBH);
+</script>
+</body>
+</html>

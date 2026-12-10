@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 38 · Ex 3 — Calcul d'aires</title>
+<link rel="stylesheet" href="assets/tableau.css?v=20261210">
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <a class="back" href="index.html">← toutes les corrections</a>
+      <h1>Série 38 · Ex 3 — Calcul d'aires</h1>
+      <div class="meta">Approximation</div>
+      <div class="ours">correction rédigée pour cette page</div>
+    </div>
+    <button class="mode" id="mode">🌙 mode nuit</button>
+  </div>
+
+  <div class="enonce">
+  <p class="ctx">Un paysagiste veut connaître la surface d'un lac pour en calculer le coût. Le lac est la zone entre deux courbes.</p>
+  <h3>Données</h3>
+  <ul>
+    <li>f(x) = x² + 2x + 1</li>
+    <li>g(x) = −5x² + 5</li>
+    <li>les deux courbes se croisent en <b>A (x = −1)</b> et <b>B (x = 2/3)</b> ; entre A et B, g est au-dessus de f</li>
+  </ul>
+  <h3>Travail demandé</h3>
+  <ol>
+    <li>Écrire un module qui retourne une <b>valeur approchée de l'aire S</b> comprise entre les deux courbes sur l'intervalle <b>[A, B]</b>.</li>
+  </ol>
+</div>
+
+  <section>
+    <div class="q"><span class="n">1)</span> Module Aire</div>
+    <div class="btns"><button class="b" data-sol>correction</button></div>
+    <div class="sol">
+      <div class="tabs"><button class="on" data-pane="a1">algorithme</button><button data-pane="a2">python</button></div>
+      <div class="pane on" id="a1">
+<pre><u>Fonction</u> Aire (a, b : réel ; n : entier) : <span class="r">réel</span>
+<u>Début</u>
+    h ← (b − a) / n                       <span class="c">← largeur d'une bande</span>
+    s ← 0
+    x ← a + h / 2                         <span class="c">← milieu de la 1ʳᵉ bande</span>
+    <u>Pour</u> i <u>de</u> 1 <u>à</u> n <u>faire</u>
+        s ← s + (g(x) − f(x)) * h
+        x ← x + h
+    <u>FinPour</u>
+    <u>retourner</u> s
+<u>Fin</u>
+
+<u>Fonction</u> f (x : réel) : réel   →  <u>retourner</u> x*x + 2*x + 1
+<u>Fonction</u> g (x : réel) : réel   →  <u>retourner</u> −5*x*x + 5
+
+<span class="c">appel : S ← Aire(−1, 2/3, 1000)</span></pre>
+      </div>
+      <div class="pane" id="a2">
+<pre class="py">def f(x): return x*x + 2*x + 1
+def g(x): return -5*x*x + 5
+
+def aire(a, b, n):
+    h = (b - a) / n
+    s, x = 0, a + h / 2
+    for i in range(n):
+        s += (g(x) - f(x)) * h
+        x += h
+    return s
+
+print(aire(-1, 2/3, 1000))   # 4.6296319...</pre>
+      </div>
+      <table class="t"><tr><th>O</th><th>T/N</th></tr><tr><td>h, s, x</td><td>réel</td></tr><tr><td>i</td><td>entier</td></tr><tr><td>f, g</td><td>fonction</td></tr></table>
+      <p class="small"><span class="g">✔ exécuté</span> : n = 1000 → 4.6296319 · valeur exacte <span class="box">125/27 ≈ 4.6296296</span></p>
+      <p class="small mut">Variante possible : « Répéter … Jusqu'à » en doublant n tant que deux aires successives diffèrent de plus de epsilon.</p>
+    </div>
+    <div class="viz">
+      <div>nombre de rectangles n = <span data-picker="n"></span></div>
+      <svg id="g" width="100%"></svg>
+      <div class="say" id="say"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q"><span class="n">★</span> Voir plus : l'erreur diminue quand n augmente</div>
+    <div class="viz">
+      <svg id="err" width="100%"></svg>
+      <div class="say" id="errsay"></div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/tableau.js?v=20261210"></script>
+<script src="assets/viz.js?v=20261210"></script>
+<script>
+const f = x => x*x + 2*x + 1, g = x => -5*x*x + 5, a = -1, b = 2/3, EXACT = 125/27;
+const NS = [1,2,4,8,16,32,64,128];
+const np = TB.picker('n', {min:0, max:7, value:2, fmt:v => NS[v]}, an => { draw(an); drawErr(an); });
+function draw(anim){
+  const n = NS[np.get()], svg = TB.$('g'), P = VZ.plot(svg, [-2, 1.6], [-1, 5.8], {H:380});
+  const ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), hl = TB.css('--hl');
+  let base = P.s + P.curve(f, -2, 1.6, ink, 'stroke-dasharray="7 6"') + P.curve(g, -1.2, 1.2, ink);
+  base += `<text x="${P.X(1.05)}" y="${P.Y(f(1.05))}" fill="${ink}" font-size="16">Cf</text><text x="${P.X(0.85)}" y="${P.Y(g(0.85))+18}" fill="${ink}" font-size="16">Cg</text>`;
+  [['A',a],['B',b]].forEach(([t,x]) => base += `<circle cx="${P.X(x)}" cy="${P.Y(f(x))}" r="5" fill="${red}"/><text x="${P.X(x)-18}" y="${P.Y(f(x))+4}" fill="${red}" font-size="16">${t}</text>`);
+  const h = (b-a)/n, rects = []; let s = 0;
+  for (let i = 0; i < n; i++) {
+    const x0 = a + i*h, xm = x0 + h/2, top = g(xm), bot = f(xm); s += (top-bot)*h;
+    rects.push(`<rect x="${P.X(x0)}" y="${P.Y(top)}" width="${P.X(x0+h)-P.X(x0)}" height="${P.Y(bot)-P.Y(top)}" fill="${hl}" fill-opacity=".75" stroke="${red}" stroke-width="${n>32?0.6:1.5}"/>` + (n <= 16 ? `<circle cx="${P.X(xm)}" cy="${P.Y(top)}" r="3" fill="${red}"/>` : ''));
+  }
+  if (!anim) VZ.set(svg, base + rects.join(''));
+  else { VZ.set(svg, base); rects.forEach((r,i) => VZ.later(svg, () => VZ.add(svg, r), 150 + i*Math.min(140, 1600/n))); }
+  const err = Math.abs(s - EXACT);
+  TB.$('say').innerHTML = `n = ${n} → S ≈ <b>${s.toFixed(6)}</b> · exacte = 4.629630 · erreur = <span class="${err<1e-3?'g':'r'}">${err.toExponential(1)}</span> · plus de rectangles = plus précis`;
+}
+TB.onRedraw(draw);
+
+function drawErr(anim){
+  const svg = TB.$('err'), W = 860, H = 260, ink = TB.css('--ink'), red = TB.css('--red'), green = TB.css('--green'), mut = TB.css('--muted');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const errs = NS.map(n => { const h = (b-a)/n; let s = 0; for (let i = 0; i < n; i++) { const xm = a + i*h + h/2; s += (g(xm)-f(xm))*h; } return Math.abs(s - EXACT); });
+  const X = k => 80 + k*(W-130)/7, lo = -6, hi = 1, Y = e => 20 + (hi - Math.log10(e))/(hi-lo)*(H-70);
+  let s = '';
+  for (let p = lo; p <= hi; p++) s += `<line x1="70" x2="${W-40}" y1="${Y(10**p)}" y2="${Y(10**p)}" stroke="${mut}" stroke-opacity=".25"/><text x="62" y="${Y(10**p)+5}" text-anchor="end" fill="${mut}" font-size="13">10${p<0?'⁻':''}${'⁰¹²³⁴⁵⁶'[Math.abs(p)]}</text>`;
+  s += `<path d="${errs.map((e,k) => (k?'L':'M')+X(k)+' '+Y(e)).join(' ')}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  const cur = np.get();
+  errs.forEach((e,k) => s += `<circle cx="${X(k)}" cy="${Y(e)}" r="${k===cur?9:5}" fill="${k===cur?red:ink}"/><text x="${X(k)}" y="${H-18}" text-anchor="middle" fill="${k===cur?red:mut}" font-size="15">n=${NS[k]}</text>`);
+  VZ.set(svg, s);
+  const r = cur ? errs[cur-1]/errs[cur] : null;
+  TB.$('errsay').innerHTML = `erreur pour n = ${NS[cur]} : <b>${errs[cur].toExponential(1)}</b>` + (r ? ` · ${r.toFixed(1)} fois plus petite qu'avec n = ${NS[cur-1]} : <span class="g">doubler n divise l'erreur par 4</span>` : '');
+}
+TB.onRedraw(drawErr);
+</script>
+</body>
+</html>
