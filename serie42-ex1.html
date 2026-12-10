@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Série 42 · Ex 1 — Suite récurrente</title>
-<link rel="stylesheet" href="assets/tableau.css?v=20261211">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/tableau.css?v=20261212">
 </head>
 <body>
 <main>
@@ -115,8 +117,8 @@ print(taille_memoire(7, 100))   # 76</pre>
   </section>
 
 </main>
-<script src="assets/tableau.js?v=20261211"></script>
-<script src="assets/viz.js?v=20261211"></script>
+<script src="assets/tableau.js?v=20261212"></script>
+<script src="assets/viz.js?v=20261212"></script>
 <script>
 const suite = n => n <= 1 ? n + 1 : 3 * suite(n - 1) - suite(n - 2);
 const tn = TB.picker('tn', {min:0, max:6, value:4}, a => drawTree(a));
